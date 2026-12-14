@@ -1,3 +1,11 @@
+# OpenMapper Personal
+
+基于 [OpenMapper](https://github.com/kinou-p/android-open-mapper) 的个人非商业定制项目，关注 Android 平板上的 Xbox 布局手柄和触屏拖拽操作。项目沿用 [PolyForm Noncommercial 1.0.0](LICENSE) 许可。
+
+首次试用可下载[上游 v1.4.0](https://github.com/kinou-p/android-open-mapper/releases/tag/v1.4.0)。本仓库的 `main` 从上游 `ae51229` 起步，包含该版本之后的改动。个人版 APK 将发布在[本仓库 Releases](https://github.com/ziyu59151/openmapper-personal/releases)，问题反馈请使用[本仓库 Issues](https://github.com/ziyu59151/openmapper-personal/issues)。
+
+下方保留上游说明及其下载链接。
+
 <h1 align="center">🎮 OpenMapper</h1>
 
 <p align="center">
