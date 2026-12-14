@@ -1,5 +1,6 @@
 package com.kinou.gameassist.ui
 
+import android.content.SharedPreferences
 import com.kinou.gameassist.data.model.GameProfile
 
 /**
@@ -10,6 +11,24 @@ internal object ProfileSelection {
     const val PREFS = "openmapper_prefs"
     const val KEY_LAST_PROFILE = "last_profile_id"
     const val KEY_DEFAULT_PROFILE = "default_profile_id"
+
+    fun gameKey(packageName: String) = "last_profile_for:$packageName"
+
+    fun rememberSelection(prefs: SharedPreferences, profile: GameProfile) {
+        val editor = prefs.edit().putString(gameKey(profile.packageName), profile.id)
+        if (remembersAsLast(profile.id, prefs.getString(KEY_DEFAULT_PROFILE, null))) {
+            editor.putString(KEY_LAST_PROFILE, profile.id)
+        }
+        editor.apply()
+    }
+
+    fun cycle(profiles: List<GameProfile>, current: GameProfile, forward: Boolean): GameProfile? {
+        val game = profiles.filter { it.packageName == current.packageName }
+        val index = game.indexOfFirst { it.id == current.id }
+        if (index < 0 || game.size < 2) return null
+        val step = if (forward) 1 else -1
+        return game[(index + step).mod(game.size)]
+    }
 
     /** While the overlay runs it keeps its profile: the default only decides what the app opens on otherwise. */
     fun pick(

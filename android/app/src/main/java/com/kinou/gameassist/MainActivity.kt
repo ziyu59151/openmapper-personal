@@ -200,10 +200,9 @@ class MainActivity : AppCompatActivity() {
                         runningId = runningProfileId
                     )
                 }
-                LaunchedEffect(selectedProfile?.id) {
-                    selectedProfile?.id?.takeIf { ProfileSelection.remembersAsLast(it, defaultProfileId) }?.let {
-                        selectionPrefs.edit().putString(ProfileSelection.KEY_LAST_PROFILE, it).apply()
-                    }
+                LaunchedEffect(selectedProfile?.id, selectedProfile?.packageName) {
+                    val profile = selectedProfile ?: return@LaunchedEffect
+                    ProfileSelection.rememberSelection(selectionPrefs, profile)
                 }
 
                 BackHandler(enabled = currentScreen != Screen.HOME) {
@@ -361,15 +360,23 @@ class MainActivity : AppCompatActivity() {
                                 },
                                 onSaveProfile = { prof ->
                                     lifecycleScope.launch { repository.saveProfileAsync(prof) }
-                                    OverlayService.updateLiveProfile(prof)
+                                    if (shouldPushLiveProfileUpdate(prof.id, selectedProfile?.id)) {
+                                        OverlayService.updateLiveProfile(prof)
+                                    }
                                 },
                                 onDeleteProfile = { id ->
                                     lifecycleScope.launch {
+                                        val game = profiles.firstOrNull { it.id == id }?.packageName
                                         if (repository.deleteProfileAsync(id)) {
                                             if (id == defaultProfileId) setDefaultProfile(null)
                                             OverlayService.forgetDeletedProfile(this@MainActivity, id)
-                                            profileAfterDelete(repository.getAllProfilesAsync(), id, OverlayService.activeProfileIdFlow.value)
-                                                ?.let { OverlayService.updateLiveProfile(it) }
+                                            val remaining = repository.getAllProfilesAsync().filter { it.packageName == game }
+                                            val running = OverlayService.activeProfileIdFlow.value
+                                            if (running == id && remaining.isEmpty()) {
+                                                stopOverlayService()
+                                            } else {
+                                                profileAfterDelete(remaining, id, running)?.let { OverlayService.updateLiveProfile(it) }
+                                            }
                                         }
                                     }
                                 },

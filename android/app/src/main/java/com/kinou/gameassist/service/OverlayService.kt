@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import com.kinou.gameassist.util.AppLog
 import com.kinou.gameassist.util.serviceStartProfileId
+import com.kinou.gameassist.ui.ProfileSelection
 
 class OverlayService : LifecycleService() {
 
@@ -95,6 +96,7 @@ class OverlayService : LifecycleService() {
         set(value) {
             if (value != null && value.id != field?.id) {
                 prefs.edit().putString(KEY_SERVICE_PROFILE, value.id).apply()
+                ProfileSelection.rememberSelection(prefs, value)
             }
             field = value
             _activeProfileId.value = value?.id
@@ -281,7 +283,10 @@ class OverlayService : LifecycleService() {
         }
 
         val profileId = serviceStartProfileId(intent?.getStringExtra(EXTRA_PROFILE_ID), prefs.getString(KEY_SERVICE_PROFILE, null))
-        currentProfile = repository.getProfile(profileId) ?: repository.createDefaultCodmProfile()
+        currentProfile = repository.getProfile(profileId) ?: run {
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         startForegroundService()
         _isServiceRunning.value = true
@@ -641,17 +646,9 @@ class OverlayService : LifecycleService() {
 
     fun cycleProfile(forward: Boolean = true) {
         lifecycleScope.launch {
-            val allProfiles = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                repository.getAllProfiles()
-            }
-            if (allProfiles.isEmpty()) return@launch
-            val currentIndex = allProfiles.indexOfFirst { it.id == currentProfile?.id }
-            val nextIndex = if (forward) {
-                if (currentIndex < 0) 0 else (currentIndex + 1) % allProfiles.size
-            } else {
-                if (currentIndex <= 0) allProfiles.size - 1 else currentIndex - 1
-            }
-            val nextProfile = allProfiles[nextIndex]
+            val profiles = repository.getAllProfilesAsync()
+            val current = currentProfile ?: return@launch
+            val nextProfile = ProfileSelection.cycle(profiles, current, forward)?.deepCopy() ?: return@launch
             currentProfile = nextProfile
             engine.setProfile(nextProfile)
             hapticManager.playProfileSwitchHaptic()

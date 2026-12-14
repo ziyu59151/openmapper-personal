@@ -49,11 +49,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.kinou.gameassist"
+        applicationId = "com.ziyu59151.openmapper.personal"
         minSdk = 26
         targetSdk = 34
         versionCode = 16
-        versionName = "1.4.0"
+        versionName = "1.4.0-personal.1"
 
         buildConfigField("String", "API_SIGNING_SECRET", "\"$apiSigningSecret\"")
 

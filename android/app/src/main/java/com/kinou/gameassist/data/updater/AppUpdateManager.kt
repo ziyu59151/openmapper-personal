@@ -48,8 +48,8 @@ data class AppReleaseInfo(
  * Checks for new GitHub releases and handles in-app update downloads & installation.
  */
 object AppUpdateManager {
-    private const val GITHUB_OWNER = "kinou-p"
-    private const val GITHUB_REPO = "android-open-mapper"
+    private const val GITHUB_OWNER = "ziyu59151"
+    private const val GITHUB_REPO = "openmapper-personal"
     private const val API_BASE = "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO"
     private const val API_URL = "$API_BASE/releases/latest"
     private const val RELEASES_URL = "$API_BASE/releases?per_page=100"

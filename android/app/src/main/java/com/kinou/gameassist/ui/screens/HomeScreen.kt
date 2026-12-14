@@ -6,6 +6,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kinou.gameassist.R
+import com.kinou.gameassist.ui.ProfileSelection
 import com.kinou.gameassist.data.language.LanguageManager
 import com.kinou.gameassist.data.model.GamepadDetector
 import com.kinou.gameassist.data.model.GamepadDevice
@@ -366,6 +368,35 @@ fun HomeScreen(
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.clickable { onNavigateToProfiles() }
                             )
+                        }
+
+                        val games = remember(profiles) { profiles.groupBy { it.packageName } }
+                        if (games.size > 1) {
+                            Row(
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                games.forEach { (pkg, options) ->
+                                    val label = remember(pkg) {
+                                        val pm = context.packageManager
+                                        try {
+                                            pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+                                        } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+                                            pkg
+                                        }
+                                    }
+                                    FilterChip(
+                                        selected = pkg == selectedProfile?.packageName,
+                                        onClick = {
+                                            val prefs = context.getSharedPreferences(ProfileSelection.PREFS, 0)
+                                            val lastId = prefs.getString(ProfileSelection.gameKey(pkg), null)
+                                            val current = selectedProfile?.id
+                                            ProfileSelection.pick(options, current, lastId)?.let(onSelectProfile)
+                                        },
+                                        label = { Text(label) }
+                                    )
+                                }
+                            }
                         }
 
                         selectedProfile?.let { prof ->

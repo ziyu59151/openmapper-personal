@@ -105,4 +105,15 @@ class ProfileSelectionTest {
             )
         )
     }
+
+    @Test
+    fun switchingProfilesStaysInsideTheCurrentGameInBothDirections() {
+        val otherGame = b.copy(packageName = "com.other.game")
+        val mixed = listOf(a, otherGame, c)
+        assertEquals(c, ProfileSelection.cycle(mixed, a, true))
+        assertEquals(c, ProfileSelection.cycle(mixed, a, false))
+        assertEquals(a, ProfileSelection.cycle(mixed, c, true))
+        assertNull(ProfileSelection.cycle(mixed, otherGame, false))
+        assertNull(ProfileSelection.cycle(mixed, b, true))
+    }
 }

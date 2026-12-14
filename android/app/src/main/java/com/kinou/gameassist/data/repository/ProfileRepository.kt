@@ -111,15 +111,8 @@ class ProfileRepository internal constructor(context: Context) {
     }
 
     init {
-        // Pre-populate in-memory cache with default profiles immediately (0ms, no disk I/O)
-        // so synchronous access during startup is instant and non-blocking.
-        synchronized(fileLock) {
-            val codmMp = createDefaultCodmProfile()
-            val codmBr = createDefaultCodmBrProfile()
-            profileCache[codmMp.id] = codmMp
-            profileCache[codmBr.id] = codmBr
-            updateFlowLocked()
-        }
+        // Keep the flow empty until disk is read. Publishing sample profiles first
+        // can overwrite a saved selection before its profile becomes available.
         // Load profiles from disk asynchronously on Dispatchers.IO to avoid StrictMode violations
         CoroutineScope(Dispatchers.IO).launch {
             synchronized(fileLock) {
